@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniComply — Unified Customer Complaint Dashboard</title>
+    <meta name="description" content="A centralized AI-powered platform to manage, track, and resolve customer complaints from all channels in one place.">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== LOADING SCREEN ===== -->
+<div class="loading-screen" id="loadingScreen">
+    <div class="loader-content">
+        <div class="loader-icon"><i class="fa-solid fa-headset"></i></div>
+        <h2>UniComply</h2>
+        <p>Initializing AI Engine…</p>
+        <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div class="app-shell" id="appShell">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-logo">
+            <div class="logo-icon"><i class="fa-solid fa-headset"></i></div>
+            <div class="logo-text"><span class="logo-uni">Uni</span><span class="logo-comply">Comply</span></div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <span class="nav-group-label">Main</span>
+            <a class="nav-link active" data-view="view-dashboard" href="#">
+                <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+            </a>
+            <a class="nav-link" data-view="view-inbox" href="#">
+                <i class="fa-solid fa-inbox"></i><span>Complaint Inbox</span>
+                <span class="nav-badge" id="inboxBadge">0</span>
+            </a>
+            <a class="nav-link" data-view="view-detail" href="#" id="nav-detail" style="display:none;">
+                <i class="fa-solid fa-ticket"></i><span>Ticket Detail</span>
+            </a>
+
+            <span class="nav-group-label">AI & Analytics</span>
+            <a class="nav-link" data-view="view-ai" href="#">
+                <i class="fa-solid fa-wand-magic-sparkles"></i><span>AI Copilot</span>
+            </a>
+            <a class="nav-link" data-view="view-analytics" href="#">
+                <i class="fa-solid fa-chart-line"></i><span>Analytics</span>
+            </a>
+            <a class="nav-link" data-view="view-agents" href="#">
+                <i class="fa-solid fa-users"></i><span>Agent Performance</span>
+            </a>
+
+            <span class="nav-group-label">Settings</span>
+            <a class="nav-link" data-view="view-settings" href="#">
+                <i class="fa-solid fa-gear"></i><span>Settings</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="agent-avatar-wrap">
+                <div class="agent-avatar">AK</div>
+                <div class="online-dot"></div>
+            </div>
+            <div class="agent-meta">
+                <strong>Aryan Kumar</strong>
+                <small>Sr. Support Agent</small>
+            </div>
+            <i class="fa-solid fa-ellipsis-vertical" style="color:var(--txt-muted); cursor:pointer;"></i>
+        </div>
+    </aside>
+
+    <!-- ===== MAIN PANEL ===== -->
+    <div class="main-panel">
+
+        <!-- TOP BAR -->
+        <header class="topbar">
+            <button class="topbar-toggle" onclick="toggleSidebar()"><i class="fa-solid fa-bars"></i></button>
+            <div class="topbar-search">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="globalSearch" placeholder="Search tickets, customers, issues…" oninput="handleSearch(this.value)">
+                <span class="search-shortcut">⌘K</span>
+            </div>
+            <div class="topbar-right">
+                <button class="topbar-btn tooltip-wrap" onclick="switchView('view-ai')">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i>
+                    <span class="tooltip">AI Copilot</span>
+                </button>
+                <button class="topbar-btn notif-btn tooltip-wrap" id="notifBtn" onclick="toggleNotifPanel()">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="notif-dot" id="notifDot"></span>
+                    <span class="tooltip">Notifications</span>
+                </button>
+                <div class="topbar-avatar">AK</div>
+            </div>
+        </header>
+
+        <!-- NOTIFICATION PANEL -->
+        <div class="notif-panel" id="notifPanel">
+            <div class="notif-panel-head">
+                <h4>Notifications</h4>
+                <button onclick="clearAllNotifications()" class="btn-text-sm">Clear all</button>
+            </div>
+            <div class="notif-list" id="notifList"></div>
+        </div>
+
+        <!-- SEARCH RESULTS DROPDOWN -->
+        <div class="search-results" id="searchResults"></div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: DASHBOARD                                               -->
+        <!-- ============================================================ -->
+        <div class="view active-view" id="view-dashboard">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title">Good Evening, Aryan! 👋</h1>
+                    <p class="view-sub">Here's your complaint operations overview for today.</p>
+                </div>
+                <div class="hero-actions">
+                    <button class="btn btn-ghost" onclick="simulateNewComplaint()"><i class="fa-solid fa-plus"></i> Simulate New</button>
+                    <button class="btn btn-primary" onclick="switchView('view-inbox')"><i class="fa-solid fa-inbox"></i> Open Inbox</button>
+                </div>
+            </div>
+
+            <!-- KPI CARDS -->
+            <div class="kpi-grid" id="kpiGrid"></div>
+
+            <!-- FLOW EXPLAINER + AI PULSE -->
+            <div class="two-col-grid" style="margin-bottom:28px;">
+                <div class="panel flow-panel">
+                    <div class="panel-head"><h3>Complaint Resolution Flow</h3></div>
+                    <div class="flow-steps">
+                        <div class="flow-step blue"><i class="fa-solid fa-inbox"></i><span>Received</span></div>
+                        <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="flow-step purple"><i class="fa-solid fa-robot"></i><span>AI Sorts</span></div>
+                        <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="flow-step orange"><i class="fa-solid fa-user-check"></i><span>Assigned</span></div>
+                        <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="flow-step red"><i class="fa-solid fa-clock"></i><span>SLA Runs</span></div>
+                        <div class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></div>
+                        <div class="flow-step green"><i class="fa-solid fa-check-circle"></i><span>Resolved</span></div>
+                    </div>
+                </div>
+                <div class="panel ai-pulse-panel">
+                    <div class="panel-head">
+                        <h3><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> AI Pulse</h3>
+                        <span class="live-dot-wrap"><span class="live-dot"></span> Live</span>
+                    </div>
+                    <div id="aiPulseList"></div>
+                </div>
+            </div>
+
+            <!-- ATTENTION NEEDED + CHANNEL SPLIT -->
+            <div class="two-col-grid">
+                <div class="panel">
+                    <div class="panel-head">
+                        <h3>Needs Attention</h3>
+                        <button class="btn-text-sm" onclick="switchView('view-inbox')">View All</button>
+                    </div>
+                    <div id="attentionList"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Channels Breakdown</h3></div>
+                    <div class="channel-breakdown" id="channelBreakdown"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: COMPLAINT INBOX                                         -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-inbox">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title">Complaint Inbox</h1>
+                    <p class="view-sub">All incoming complaints unified from every channel.</p>
+                </div>
+                <div class="hero-actions">
+                    <div class="filter-bar">
+                        <button class="filter-chip active" data-filter="all">All</button>
+                        <button class="filter-chip" data-filter="urgent">🔴 Urgent</button>
+                        <button class="filter-chip" data-filter="pending">🟠 Pending</button>
+                        <button class="filter-chip" data-filter="resolved">🟢 Resolved</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DUPLICATE BANNER -->
+            <div class="duplicate-banner" id="duplicateBanner" style="display:none;">
+                <i class="fa-solid fa-copy"></i>
+                <span>AI detected 2 duplicate complaints — <button class="btn-inline" onclick="mergeDuplicates()">Merge them</button></span>
+                <button onclick="document.getElementById('duplicateBanner').style.display='none'" class="close-banner"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+
+            <div class="inbox-wrap">
+                <div class="inbox-table-wrap panel">
+                    <table class="inbox-table" id="inboxTable">
+                        <thead>
+                            <tr>
+                                <th><input type="checkbox" id="checkAll" onchange="toggleAllChecks(this)"></th>
+                                <th>Ticket</th>
+                                <th>Customer</th>
+                                <th>Channel</th>
+                                <th>AI Category</th>
+                                <th>Sentiment</th>
+                                <th>Status</th>
+                                <th>SLA</th>
+                                <th>Assigned To</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inboxTbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: TICKET DETAIL (360°)                                    -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-detail">
+            <button class="back-btn" onclick="switchView('view-inbox')">
+                <i class="fa-solid fa-arrow-left"></i> Back to Inbox
+            </button>
+            <div id="detailContainer"></div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: AI COPILOT                                              -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-ai">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title"><i class="fa-solid fa-wand-magic-sparkles" style="color:var(--purple)"></i> AI Copilot</h1>
+                    <p class="view-sub">Intelligent tools to supercharge your complaint handling.</p>
+                </div>
+            </div>
+
+            <div class="ai-copilot-grid">
+                <!-- Sentiment Scanner -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--purple-light);color:var(--purple)"><i class="fa-solid fa-face-smile-beam"></i></div>
+                    <h3>Sentiment Scanner</h3>
+                    <p>Paste a customer message below and the AI will detect sentiment and urgency level.</p>
+                    <textarea class="ai-textarea" id="sentimentInput" placeholder="Paste customer message here..."></textarea>
+                    <button class="btn btn-ai" onclick="runSentimentAnalysis()"><i class="fa-solid fa-wand-magic-sparkles"></i> Analyze</button>
+                    <div class="ai-result" id="sentimentResult" style="display:none;"></div>
+                </div>
+
+                <!-- Reply Generator -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--blue-light);color:var(--blue)"><i class="fa-solid fa-pen-to-square"></i></div>
+                    <h3>Reply Generator</h3>
+                    <p>Describe the issue and the AI will draft a professional, empathetic reply.</p>
+                    <select class="ai-select" id="replyContext">
+                        <option value="delivery">Late Delivery</option>
+                        <option value="billing">Billing Error</option>
+                        <option value="product">Product Defect</option>
+                        <option value="login">Login / Tech Issue</option>
+                        <option value="refund">Refund Request</option>
+                        <option value="generic">General Complaint</option>
+                    </select>
+                    <button class="btn btn-ai" onclick="generateAIReply()" style="margin-top:12px;"><i class="fa-solid fa-wand-magic-sparkles"></i> Generate Reply</button>
+                    <div class="ai-result" id="replyResult" style="display:none;"></div>
+                </div>
+
+                <!-- Root Cause Insights -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--orange-light);color:var(--orange)"><i class="fa-solid fa-magnifying-glass-chart"></i></div>
+                    <h3>Root Cause Insights</h3>
+                    <p>AI analysis of recurring complaint patterns and their likely root causes.</p>
+                    <div id="rootCauseList"></div>
+                </div>
+
+                <!-- Trend Radar -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--green-light);color:var(--green)"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                    <h3>Trend Radar</h3>
+                    <p>Complaint volume trends across the past 7 days by category.</p>
+                    <div class="trend-bars" id="trendBars"></div>
+                </div>
+
+                <!-- Duplicate Detector -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--red-light);color:var(--red)"><i class="fa-solid fa-copy"></i></div>
+                    <h3>Duplicate Detector</h3>
+                    <p>AI found these complaints likely refer to the same issue:</p>
+                    <div id="duplicateList"></div>
+                    <button class="btn btn-outline" onclick="mergeDuplicates()" style="margin-top:12px;"><i class="fa-solid fa-object-group"></i> Merge Duplicates</button>
+                </div>
+
+                <!-- Next Action Recommender -->
+                <div class="panel ai-feature-card">
+                    <div class="ai-card-icon" style="background:var(--purple-light);color:var(--purple)"><i class="fa-solid fa-list-check"></i></div>
+                    <h3>Next Action Recommender</h3>
+                    <p>AI suggested priority actions for you right now:</p>
+                    <div id="nextActionList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: ANALYTICS                                               -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-analytics">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title">Analytics & Reports</h1>
+                    <p class="view-sub">Deep insights into complaint volume, SLA health, and resolution rates.</p>
+                </div>
+                <button class="btn btn-ghost"><i class="fa-solid fa-download"></i> Export Report</button>
+            </div>
+
+            <div class="analytics-kpi-row" id="analyticsKpi"></div>
+
+            <div class="two-col-grid">
+                <div class="panel">
+                    <div class="panel-head"><h3>Resolution Rate (7 Days)</h3></div>
+                    <div class="bar-chart-container" id="resolutionChart"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Category Distribution</h3></div>
+                    <div id="categoryDonut"></div>
+                </div>
+            </div>
+
+            <div class="two-col-grid" style="margin-top:24px;">
+                <div class="panel">
+                    <div class="panel-head"><h3>SLA Compliance</h3></div>
+                    <div id="slaCompliance"></div>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h3>Channel Inflow (This Month)</h3></div>
+                    <div id="channelInflow"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: AGENT PERFORMANCE                                       -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-agents">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title">Agent Performance</h1>
+                    <p class="view-sub">Track resolution speed, CSAT scores, and workloads per agent.</p>
+                </div>
+            </div>
+            <div class="agent-perf-grid" id="agentPerfGrid"></div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- VIEW: SETTINGS                                                -->
+        <!-- ============================================================ -->
+        <div class="view" id="view-settings">
+            <div class="view-hero">
+                <div>
+                    <h1 class="view-title">Settings</h1>
+                    <p class="view-sub">Manage integrations, SLA rules, and notification preferences.</p>
+                </div>
+            </div>
+            <div class="settings-grid">
+                <div class="panel settings-section">
+                    <div class="settings-icon" style="background:var(--blue-light);color:var(--blue)"><i class="fa-solid fa-plug"></i></div>
+                    <div>
+                        <h3>Channel Integrations</h3>
+                        <p>Email, Live Chat, Twitter, Facebook, Web Form</p>
+                    </div>
+                    <div class="settings-toggles" id="channelToggles"></div>
+                </div>
+                <div class="panel settings-section">
+                    <div class="settings-icon" style="background:var(--red-light);color:var(--red)"><i class="fa-solid fa-stopwatch"></i></div>
+                    <div>
+                        <h3>SLA Rules</h3>
+                        <p>Configure SLA deadlines per priority level.</p>
+                    </div>
+                    <div class="sla-rules-list" id="slaRulesList"></div>
+                </div>
+                <div class="panel settings-section">
+                    <div class="settings-icon" style="background:var(--purple-light);color:var(--purple)"><i class="fa-solid fa-robot"></i></div>
+                    <div>
+                        <h3>AI Automation</h3>
+                        <p>Control AI auto-categorization, sentiment, and auto-replies.</p>
+                    </div>
+                    <div class="ai-toggles" id="aiToggles"></div>
+                </div>
+                <div class="panel settings-section">
+                    <div class="settings-icon" style="background:var(--green-light);color:var(--green)"><i class="fa-solid fa-bell"></i></div>
+                    <div>
+                        <h3>Notifications</h3>
+                        <p>Manage alerts for SLA breaches, escalations, and new tickets.</p>
+                    </div>
+                    <div class="notif-toggles" id="notifToggles"></div>
+                </div>
+            </div>
+        </div>
+
+    </div><!-- /main-panel -->
+</div><!-- /app-shell -->
+
+<!-- ===== TOAST =====  -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
